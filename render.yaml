@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: westaar-medicine-store
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    # Saari settings .env file me hain (repo me). Render dashboard me env var
+    # daalne ki zaroorat nahi; agar daaloge to wo .env ko override karega.

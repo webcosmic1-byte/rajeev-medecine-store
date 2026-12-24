@@ -1,0 +1,5 @@
+westaar-server
+data/orders.json
+data/uploads/
+.git
+*.zip

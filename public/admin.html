@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Westaar Medicine Store — Orders (admin)</title>
+<link rel="stylesheet" href="/style.css?v=3">
+<style>
+  .admin-wrap{max-width:1000px;margin:0 auto;padding:26px 18px 60px}
+  .admin-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 22px}
+  .admin-bar input{flex:1;min-width:220px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+  .order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .order-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .order-top h3{margin:0;font-size:17px}
+  .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--green-100);color:var(--green-700)}
+  .pill.bad{background:#fdecea;color:#b42318}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px;margin:10px 0}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0;word-break:break-word}
+  table.items{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+  table.items th,table.items td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+  table.items td:last-child,table.items th:last-child{text-align:right}
+  .order-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .order-foot select{padding:8px 10px;border-radius:9px;border:1px solid var(--line);font-size:14px}
+  .warn{background:#fff7e6;border:1px solid #f2d19b;color:#7a4b00;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+  <h1 style="font-size:24px;margin:0">Westaar Medicine Store — Orders</h1>
+  <p class="muted" style="margin:4px 0 0">Orders PostgreSQL database me hain. Token wahi hai jo Render ke <b>ADMIN_TOKEN</b> env var me daala hai.</p>
+
+  <div class="admin-bar">
+    <input id="token" type="password" placeholder="Admin token" autocomplete="off">
+    <button class="btn btn-primary" id="load" type="button">Orders dikhao</button>
+    <button class="btn btn-ghost" id="logout" type="button">Token hataayein</button>
+  </div>
+
+  <p id="status" class="muted"></p>
+  <div id="list"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var rupee = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  var STATUSES = ["new", "confirmed", "shipped", "delivered", "cancelled"];
+
+  var token = sessionStorage.getItem("wst_admin_token") || "";
+  $("token").value = token;
+
+  function load() {
+    token = $("token").value.trim();
+    if (!token) { $("status").textContent = "Pehle token daalein."; return; }
+    sessionStorage.setItem("wst_admin_token", token);
+    $("status").textContent = "Load ho raha hai…";
+    fetch("/api/admin/orders", { headers: { "x-admin-token": token } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.body.ok) throw new Error((res.body && res.body.error) || "Load nahi hua");
+        var orders = res.body.orders || [];
+        $("status").textContent = orders.length + " orders";
+        render(orders);
+      })
+      .catch(function (e) {
+        $("status").textContent = "Error: " + e.message;
+        $("list").innerHTML = "";
+      });
+  }
+
+  function render(orders) {
+    if (!orders.length) {
+      $("list").innerHTML = '<p class="empty">Abhi koi order nahi aaya.</p>';
+      return;
+    }
+    $("list").innerHTML = orders.map(function (o) {
+      var c = o.customer || {};
+      var items = (o.items || []).map(function (it) {
+        return "<tr><td>" + esc(it.name) + "</td><td>" + esc(it.size) + "</td><td>" + it.qty +
+          "</td><td>" + rupee(it.price) + "</td><td>" + rupee(it.line_total) + "</td></tr>";
+      }).join("");
+      var opts = STATUSES.map(function (s) {
+        return '<option value="' + s + '"' + (s === o.status ? " selected" : "") + ">" + s + "</option>";
+      }).join("");
+      var mail = o.email_sent
+        ? '<span class="pill">Owner email bhej diya</span>'
+        : '<span class="pill bad">Owner email nahi gaya</span>';
+      var cmail = o.customer_email_sent ? '<span class="pill">Customer ko bhi mail gaya</span>' : "";
+      var pres = o.prescription_name
+        ? '<a href="/api/admin/prescription/' + encodeURIComponent(o.id) + '?token=' + encodeURIComponent(token) +
+          '" target="_blank">' + esc(o.prescription_name) + " (" + Math.round((o.prescription_size || 0) / 1024) + " KB) dekhein</a>"
+        : "-";
+      return '<article class="order">' +
+        '<div class="order-top"><h3>' + esc(o.id) + '</h3><div>' + mail + " " + cmail +
+          ' <span class="pill">' + esc(o.status) + "</span></div></div>" +
+        '<p class="tiny">' + esc(fmtDate(o.created_at)) + " · " + esc(o.payment || "COD") + "</p>" +
+        '<dl class="kv">' +
+          "<dt>Naam</dt><dd>" + esc(c.name) + "</dd>" +
+          "<dt>Phone</dt><dd><a href=\"tel:" + esc(c.phone) + "\">" + esc(c.phone) + "</a></dd>" +
+          "<dt>Email</dt><dd>" + esc(c.email || "-") + "</dd>" +
+          "<dt>Address</dt><dd>" + esc(c.address) + ", " + esc(c.city) + ", " + esc(c.state) + " - " + esc(c.pincode) + "</dd>" +
+          "<dt>Notes</dt><dd>" + esc(o.notes || "-") + "</dd>" +
+          "<dt>Prescription</dt><dd>" + pres + "</dd>" +
+        "</dl>" +
+        '<table class="items"><thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>' +
+          items + "</tbody></table>" +
+        '<div class="order-foot"><b>Subtotal ' + rupee(o.subtotal) + " · Shipping " + rupee(o.shipping) +
+          " · Total " + rupee(o.total) + "</b>" +
+          '<select data-status="' + esc(o.id) + '">' + opts + "</select></div>" +
+        (o.email_error ? '<p class="tiny">Email error: ' + esc(o.email_error) + "</p>" : "") +
+      "</article>";
+    }).join("");
+  }
+
+  document.addEventListener("change", function (e) {
+    var el = e.target.closest("[data-status]");
+    if (!el) return;
+    var id = el.getAttribute("data-status");
+    var status = el.value;
+    fetch("/api/admin/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-token": token },
+      body: JSON.stringify({ id: id, status: status })
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) alert(j.error || "Update nahi hua"); })
+      .catch(function () { alert("Update nahi hua"); });
+  });
+
+  $("load").addEventListener("click", load);
+  $("logout").addEventListener("click", function () {
+    sessionStorage.removeItem("wst_admin_token");
+    $("token").value = "";
+    $("list").innerHTML = "";
+    $("status").textContent = "";
+  });
+
+  if (token) load();
+})();
+</script>
+</body>
+</html>

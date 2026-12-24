@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Westaar Medicine Store</title>
+<link rel="stylesheet" href="/style.css?v=3">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/"><span class="brand-mark">W</span><span class="brand-text">Westaar <small>Medicine Store</small></span></a>
+    <nav class="nav">
+      <a href="/#products">Products</a>
+      <a href="/track.html">Order track</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <a class="cart-btn" href="/" style="text-decoration:none">Dukaan</a>
+  </div>
+</header>
+
+<main class="legal">
+  <h1>Privacy Policy</h1>
+  <p class="muted">Last updated: 24 December 2026</p>
+
+  <h2>1. Hum kya jaankari lete hain</h2>
+  <p>Order karne ke liye aap dete hain: naam, mobile number, email (optional), poora address, city, state, pincode, notes aur doctor ka prescription file.</p>
+
+  <h2>2. Jaankari kahan jaati hai</h2>
+  <ul>
+    <li>Order ki details humare database (PostgreSQL, Render par hosted) me save hoti hain — order ka record rakhne ke liye.</li>
+    <li>Order ki copy humare email par jaati hai (Brevo/Resend ke through), prescription file attachment ke saath.</li>
+    <li>Agar aapne email diya hai to aapko bhi order ka confirmation email jaata hai.</li>
+    <li>Aapke browser me order ka summary (localStorage) rehta hai taaki "Mere orders" page par dikh sake. Yeh sirf aapke device par hota hai.</li>
+  </ul>
+  <p>Hum aapki jaankari kisi ko bechte nahi hain aur marketing ke liye kisi ko nahi dete.</p>
+
+  <h2>3. Prescription file</h2>
+  <p>Prescription file sirf order ke record aur delivery verify karne ke liye rakhi jaati hai. Aap chahein to humein phone/email karke apna record delete karwa sakte hain.</p>
+
+  <h2>4. Kaun dekh sakta hai</h2>
+  <p>Order ki jaankari sirf store ke operator (Westaar Medicine Store, Bihar) dekh sakte hain. Admin page password (token) se protected hai.</p>
+
+  <h2>5. Cookies aur tracking</h2>
+  <p>Yeh website koi advertising tracker ya third-party analytics use nahi karti. Sirf aapke browser ka localStorage (cart aur order summary) use hota hai.</p>
+
+  <h2>6. Aapke adhikar</h2>
+  <p>Aap apni jaankari dekhne, sudharne ya delete karwane ke liye humein likh sakte hain:
+  <a href="mailto:webcosmic1@gmail.com">webcosmic1@gmail.com</a> ya phone <a href="tel:+917979777600">+91 79797 77600</a>.</p>
+
+  <h2>7. Contact</h2>
+  <p>Westaar Medicine Store, Bihar, India</p>
+
+  <p style="margin-top:26px"><a class="btn btn-primary" href="/">Wapas dukaan par</a></p>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div><h3>Westaar Medicine Store</h3><p>Westaar Wellness Private Limited ke products ka authorised seller.</p><p class="tiny">Address: Bihar, India</p></div>
+    <div><h3>Contact</h3><p>Phone / WhatsApp: <a href="tel:+917979777600">+91 79797 77600</a></p><p>Email: <a href="mailto:webcosmic1@gmail.com">webcosmic1@gmail.com</a></p></div>
+    <div><h3>Legal</h3><p class="tiny"><a href="/terms.html">Terms &amp; Conditions</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/refund.html">Return &amp; Refund Policy</a></p><p class="tiny">© <span id="year"></span> Westaar Medicine Store · <span id="stamp">v2.0.0</span></p></div>
+  </div>
+</footer>
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

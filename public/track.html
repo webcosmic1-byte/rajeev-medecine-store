@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order track karein — Westaar Medicine Store</title>
+<link rel="stylesheet" href="/style.css?v=3">
+<style>
+  .track-wrap{max-width:720px;margin:0 auto;padding:26px 18px 60px}
+  .track-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+  .track-form label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600}
+  .track-form input{padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+  .track-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px}
+  .track-card h2{font-size:18px;margin:0}
+  .steps-line{display:flex;gap:6px;margin:16px 0 6px}
+  .steps-line div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .steps-line .dot{height:6px;border-radius:99px;background:var(--line);margin-bottom:6px}
+  .steps-line .done .dot{background:var(--green-700)}
+  .steps-line .done{color:var(--green-800);font-weight:700}
+  .track-card table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+  .track-card th,.track-card td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+  .track-card td:last-child,.track-card th:last-child{text-align:right}
+  .track-error{color:var(--red);background:#fdecea;border:1px solid #f5c2bd;border-radius:9px;padding:9px 12px;margin-top:12px}
+  @media (max-width:560px){.track-form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/"><span class="brand-mark">W</span><span class="brand-text">Westaar <small>Medicine Store</small></span></a>
+    <nav class="nav">
+      <a href="/#products">Products</a>
+      <a href="/#how">Kaise order karein</a>
+      <a href="/#contact">Contact</a>
+      <a href="/orders.html">Mere orders</a>
+    </nav>
+    <a class="cart-btn" href="/" style="text-decoration:none">Dukaan</a>
+  </div>
+</header>
+
+<div class="track-wrap">
+  <h1>Order track karein</h1>
+  <p class="muted">Order ID aur wahi mobile number daalein jo order ke waqt diya tha.</p>
+
+  <form class="track-form" id="trackForm">
+    <label>Order ID
+      <input id="tid" placeholder="WST-20261224-ABC123" autocomplete="off" required>
+    </label>
+    <label>Mobile number
+      <input id="tphone" inputmode="numeric" placeholder="10 digit" autocomplete="tel" required>
+    </label>
+    <div style="grid-column:1/-1">
+      <button class="btn btn-primary" type="submit" id="tbtn">Status dekhein</button>
+    </div>
+  </form>
+
+  <p class="track-error" id="terr" hidden></p>
+  <div id="result"></div>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div><h3>Westaar Medicine Store</h3><p>Westaar Wellness Private Limited ke products ka authorised seller.</p><p class="tiny">Address: Bihar, India</p></div>
+    <div><h3>Contact</h3><p>Phone / WhatsApp: <a href="tel:+917979777600">+91 79797 77600</a></p><p>Email: <a href="mailto:webcosmic1@gmail.com">webcosmic1@gmail.com</a></p></div>
+    <div><h3>Legal</h3><p class="tiny"><a href="/terms.html">Terms &amp; Conditions</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/refund.html">Return &amp; Refund Policy</a></p><p class="tiny">© <span id="year"></span> Westaar Medicine Store · <span id="stamp">v2.0.0</span></p></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var rupee = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  var STEPS = ["new", "confirmed", "shipped", "delivered"];
+  var LABEL = { new: "Order mila", confirmed: "Confirm hua", shipped: "Bhej diya", delivered: "Deliver ho gaya" };
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function showError(msg) {
+    var el = $("terr");
+    el.textContent = msg;
+    el.hidden = false;
+    $("result").innerHTML = "";
+  }
+
+  function render(o) {
+    var idx = STEPS.indexOf(o.status);
+    if (o.status === "cancelled") idx = -1;
+    var bar = '<div class="steps-line">' + STEPS.map(function (s, i) {
+      var done = idx >= i && idx !== -1;
+      return '<div class="' + (done ? "done" : "") + '"><div class="dot"></div>' + LABEL[s] + "</div>";
+    }).join("") + "</div>";
+
+    var rows = (o.items || []).map(function (it) {
+      return "<tr><td>" + esc(it.name) + "</td><td>" + esc(it.size) + "</td><td>" + it.qty +
+        "</td><td>" + rupee(it.price) + "</td><td>" + rupee(it.line_total) + "</td></tr>";
+    }).join("");
+
+    var statusText = o.status === "cancelled" ? "Cancel ho gaya" : LABEL[o.status] || o.status;
+
+    $("result").innerHTML = '<div class="track-card">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">' +
+        "<h2>" + esc(o.id) + '</h2><span class="pill" style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e8f5ec;color:#1b5e20">' + esc(statusText) + "</span>" +
+      "</div>" +
+      '<p class="tiny">Order: ' + esc(fmtDate(o.created_at)) + (o.status_updated_at ? " · Update: " + esc(fmtDate(o.status_updated_at)) : "") + "</p>" +
+      bar +
+      '<table><thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<div class="row" style="display:flex;justify-content:space-between;font-size:14px"><span>Subtotal</span><span>' + rupee(o.subtotal) + "</span></div>" +
+      '<div class="row" style="display:flex;justify-content:space-between;font-size:14px"><span>Shipping</span><span>' + (o.shipping ? rupee(o.shipping) : "Free") + "</span></div>" +
+      '<div class="row" style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;border-top:1px dashed #dce5de;padding-top:8px;margin-top:6px"><span>Total (COD)</span><span>' + rupee(o.total) + "</span></div>" +
+      '<p class="tiny">Naam: ' + esc(o.customer.name) + " · " + esc(o.customer.phone) + " · " + esc(o.customer.city) + ", " + esc(o.customer.state) + "</p>" +
+    "</div>";
+  }
+
+  $("trackForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    $("terr").hidden = true;
+    var id = $("tid").value.trim();
+    var phone = $("tphone").value.trim();
+    if (!id || !phone) return showError("Order ID aur mobile number dono daalein.");
+    var btn = $("tbtn");
+    btn.disabled = true;
+    btn.textContent = "Dekh rahe hain…";
+    fetch("/api/track?id=" + encodeURIComponent(id) + "&phone=" + encodeURIComponent(phone))
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.body.ok) throw new Error((res.body && res.body.error) || "Order nahi mila.");
+        render(res.body.order);
+      })
+      .catch(function (e) { showError(e.message || "Kuch galat ho gaya."); })
+      .then(function () { btn.disabled = false; btn.textContent = "Status dekhein"; });
+  });
+
+  $("year").textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

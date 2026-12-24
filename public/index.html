@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Westaar Medicine Store — Ayurvedic products, Cash on Delivery</title>
+<meta name="description" content="Westaar Wellness ke Ayurvedic products ghar baithe order karein. Cash on Delivery, doctor ka prescription upload karein.">
+<link rel="stylesheet" href="/style.css?v=3">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/">
+      <span class="brand-mark">W</span>
+      <span class="brand-text">Westaar <small>Medicine Store</small></span>
+    </a>
+    <nav class="nav">
+      <a href="#products">Products</a>
+      <a href="#how">Kaise order karein</a>
+      <a href="#contact">Contact</a>
+      <a href="/orders.html">Mere orders</a>
+      <a href="/track.html">Order track</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" type="button" aria-label="Cart kholo">
+      Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">Westaar Wellness · ISO 9001:2015 &amp; GMP certified</p>
+      <h1>Westaar ke Ayurvedic products, seedha ghar par.</h1>
+      <p class="lead">Poora Westaar range — Ayurvedic Care, Herbal Wellness, Oral Hygiene aur Organic Agriculture. Order karein, hum aapko call karke confirm karenge. Payment <b>Cash on Delivery</b>.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#products">Products dekhein</a>
+        <a class="btn btn-ghost" href="#how">Kaise kaam karta hai</a>
+      </div>
+      <ul class="hero-points">
+        <li>All India delivery (3–5 working days)</li>
+        <li>Cash on Delivery</li>
+        <li>Prescription upload karna zaroori hai</li>
+      </ul>
+    </div>
+    <div class="hero-card">
+      <h3>Aapke order par kya hoga?</h3>
+      <ol>
+        <li>Aap form bharein aur prescription upload karein.</li>
+        <li>Order turant humare paas email par pahunch jaata hai.</li>
+        <li>Hum phone karke order confirm karte hain.</li>
+        <li>Delivery par cash dein.</li>
+      </ol>
+      <p class="tiny">Prescription ke bina order accept nahi hota.</p>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="products">
+  <div class="section-head">
+    <h2>Products</h2>
+    <p id="productMeta" class="muted">Load ho raha hai…</p>
+  </div>
+
+  <div class="toolbar">
+    <input type="search" id="search" class="search" placeholder="Product dhundein… (jaise Cardio, Honey)" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>Kaise order karein</h2>
+    <div class="steps">
+      <div class="step"><span>1</span><h3>Product chunein</h3><p>Cart me daalein aur “Checkout” dabayein.</p></div>
+      <div class="step"><span>2</span><h3>Details bharein</h3><p>Naam, phone, poora address aur pincode.</p></div>
+      <div class="step"><span>3</span><h3>Prescription upload karein</h3><p>Doctor ki parchi ki photo ya PDF (max 8 MB).</p></div>
+      <div class="step"><span>4</span><h3>Order confirm</h3><p>Hum call karke confirm karte hain, delivery par cash dein.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" id="contact">
+  <div class="wrap footer-in">
+    <div>
+      <h3>Westaar Medicine Store</h3>
+      <p>Westaar Wellness Private Limited ke products ka authorised seller.</p>
+      <p class="tiny">Address: Bihar, India</p>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <p>Phone / WhatsApp: <a href="tel:+917979777600">+91 79797 77600</a></p>
+      <p>Email: <a href="mailto:webcosmic1@gmail.com">webcosmic1@gmail.com</a></p>
+      <p class="tiny">Order ke liye website par form bharein — hum aapko call karenge.</p>
+    </div>
+    <div>
+      <h3>Zaroori baat</h3>
+      <p class="tiny">Yeh Ayurvedic products hain. Yeh kisi bimari ke ilaaj, rog ki pehchaan ya cure ka daawa nahi karte. Prescription wali dawaiyan sirf valid doctor prescription par hi di jaati hain.</p>
+      <p class="tiny">© <span id="year"></span> Westaar Medicine Store · <span id="stamp">v2.0.0</span></p>
+      <p class="tiny"><a href="/terms.html">Terms &amp; Conditions</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/refund.html">Return &amp; Refund Policy</a></p>
+    </div>
+  </div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="cartDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Aapka cart</h2>
+    <button class="icon-btn" id="closeCart" type="button" aria-label="Band karein">✕</button>
+  </div>
+  <div class="drawer-body" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="totals">
+      <div class="row"><span>MRP total</span><span id="cartMrp">₹0</span></div>
+      <div class="row"><span>Aapki bachat</span><span id="cartSave" class="save">₹0</span></div>
+      <div class="row"><span>Shipping</span><span id="cartShipping">₹0</span></div>
+      <div class="row total"><span>Total (COD)</span><span id="cartTotal">₹0</span></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="checkoutBtn" type="button">Checkout</button>
+  </div>
+</aside>
+
+<!-- Checkout modal -->
+<div class="modal" id="checkoutModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Order details</h2>
+      <button class="icon-btn" id="closeCheckout" type="button" aria-label="Band karein">✕</button>
+    </div>
+
+    <form id="orderForm" novalidate>
+      <div class="form-grid">
+        <label>Naam *
+          <input name="name" id="fName" required maxlength="120" autocomplete="name">
+        </label>
+        <label>Mobile number *
+          <input name="phone" id="fPhone" required inputmode="numeric" maxlength="14" placeholder="10 digit" autocomplete="tel">
+        </label>
+        <label class="span2">Email (optional)
+          <input name="email" id="fEmail" type="email" maxlength="120" autocomplete="email">
+        </label>
+        <label class="span2">Poora address *
+          <textarea name="address" id="fAddress" required rows="2" maxlength="500" placeholder="House / gali / mohalla / landmark"></textarea>
+        </label>
+        <label>City *
+          <input name="city" id="fCity" required maxlength="80" autocomplete="address-level2">
+        </label>
+        <label>State *
+          <input name="state" id="fState" required maxlength="80" autocomplete="address-level1">
+        </label>
+        <label>Pincode *
+          <input name="pincode" id="fPincode" required inputmode="numeric" maxlength="6" placeholder="6 digit">
+        </label>
+        <label class="span2">Notes (optional)
+          <input name="notes" id="fNotes" maxlength="500" placeholder="Jaise: shaam 6 baje ke baad call karein">
+        </label>
+        <label class="span2">Doctor ka prescription * <span class="muted">(PDF / JPG / PNG, max 8 MB)</span>
+          <input name="prescription" id="fPrescription" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,application/pdf,image/*">
+        </label>
+      </div>
+
+      <div class="order-summary" id="orderSummary"></div>
+
+      <label class="terms-check"><input type="checkbox" id="fTerms" required> Main <a href="/terms.html" target="_blank">Terms &amp; Conditions</a>, <a href="/privacy.html" target="_blank">Privacy Policy</a> aur <a href="/refund.html" target="_blank">Return/Refund Policy</a> se sehmat hu. *</label>
+
+      <p class="form-error" id="formError" hidden></p>
+      <p class="tiny">Order bhejne par aapki di gayi jaankari humare paas email aur database me save hoti hai. Payment Cash on Delivery hai.</p>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelCheckout" type="button">Wapas</button>
+        <button class="btn btn-primary" id="submitOrder" type="submit">Order bhejein</button>
+      </div>
+    </form>
+
+    <div class="success" id="successBox" hidden>
+      <div class="success-tick">✓</div>
+      <h2>Order mil gaya!</h2>
+      <p>Order ID: <b id="successId"></b></p>
+      <p>Aapka order humare paas pahunch gaya hai. Hum thodi der me phone karke confirm karenge. Payment delivery par cash.</p>
+      <button class="btn btn-primary" id="successClose" type="button">Theek hai</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js?v=4"></script>
+</body>
+</html>
