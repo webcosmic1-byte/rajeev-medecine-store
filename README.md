@@ -1,4 +1,4 @@
-# Ayurvedic Medicine Store
+# Westaar Medicine Store
 
 Ek C++17 website jo Render par chalti hai: PostgreSQL me orders, Brevo/Resend se email, aur customer ke liye tracking page.
 
